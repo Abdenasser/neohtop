@@ -15,6 +15,25 @@ npm run tauri dev
 npm run tauri build
 ```
 
+### Check the Wayland window on Linux
+
+On WebKitGTK 2.54 or newer, start a local build from a Wayland session with
+`XDG_SESSION_TYPE=wayland`. Launch the binary directly so a desktop shortcut
+cannot mask a regression in [#209](https://github.com/Abdenasser/neohtop/issues/209).
+
+```sh
+npm run build
+cargo build --locked --manifest-path src-tauri/Cargo.toml
+env -u WEBKIT_DISABLE_DMABUF_RENDERER -u WEBKIT_DMABUF_RENDERER_FORCE_SHM ./src-tauri/target/debug/neohtop
+```
+
+Keep the pointer outside the window until the first refresh. The charts and
+process table should appear together and stay visible as values change.
+Previously, most of the window stayed transparent and only small regions
+repainted on hover or refresh. The Wayland default now uses shared memory on
+WebKitGTK 2.54 and later. Setting either variable explicitly, even to `0`,
+leaves renderer selection up to the caller.
+
 ### Build checks and releases
 
 Pull requests and pushes to `main` run formatting, type checks, release-tool tests,

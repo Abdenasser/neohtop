@@ -15,6 +15,8 @@ mod sampling;
 mod state;
 mod telemetry;
 mod ui;
+#[cfg(target_os = "linux")]
+mod wayland;
 
 use state::AppState;
 use tauri::Manager;
@@ -29,9 +31,7 @@ use tauri::Manager;
 /// - Failed to initialize the application state
 fn main() {
     #[cfg(target_os = "linux")]
-    if std::env::var("XDG_SESSION_TYPE").unwrap_or_default() == "wayland" {
-        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
-    }
+    wayland::configure_webkit();
 
     tauri::Builder::default()
         .setup(|app| {
