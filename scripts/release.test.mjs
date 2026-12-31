@@ -64,7 +64,7 @@ test("the manifest requires every platform and independently verifiable hashes",
     root,
     "abc123",
   );
-  assert.equal(manifest.assets.length, 9);
+  assert.equal(manifest.assets.length, 10);
   assert.equal(manifest.commit, "abc123");
   const sums = await readFile(join(artifacts, "SHA256SUMS"), "utf8");
   for (const asset of manifest.assets) {
@@ -100,6 +100,13 @@ test("a missing, empty, or stale platform package blocks the release", async (t)
   );
 });
 
+test("a release can go out without the Windows ARM64 installer", async (t) => {
+  const { root, artifacts, version } = await fixture(t);
+  await rm(join(artifacts, `NeoHtop_${version}_arm64-setup.exe`));
+  const manifest = await createManifest(artifacts, `v${version}`, root);
+  assert.equal(manifest.assets.length, 9);
+});
+
 test("Windows staging selects an installer instead of a portable executable", async (t) => {
   const { root, version } = await fixture(t);
   const source = join(root, "bundle");
@@ -117,6 +124,10 @@ test("Windows staging selects an installer instead of a portable executable", as
   assert.equal(
     await readFile(join(destination, names[0]), "utf8"),
     "installer",
+  );
+  assert.deepEqual(
+    await stagePackages("windows-aarch64", source, destination, root),
+    [`NeoHtop_${version}_arm64-setup.exe`],
   );
   await writeFile(join(source, "nsis/stale_setup.exe"), "stale");
   await assert.rejects(
@@ -196,14 +207,14 @@ test("draft upload refuses published releases and moved tags before any writes",
   }
 });
 
-test("a new release stays draft and uploads all nine packages plus metadata", async (t) => {
+test("a new release stays draft and uploads all ten packages plus metadata", async (t) => {
   const { root, artifacts, version } = await fixture(t);
   const { github, context, writes } = githubFixture(`v${version}`);
   await uploadDraft({ github, context, directory: artifacts, root });
   const create = writes.find(([kind]) => kind === "create")[1];
   assert.equal(create.draft, true);
   assert.equal(create.target_commitish, context.sha);
-  assert.equal(writes.filter(([kind]) => kind === "upload").length, 11);
+  assert.equal(writes.filter(([kind]) => kind === "upload").length, 12);
   assert.equal(writes.filter(([kind]) => kind === "delete").length, 0);
 });
 
@@ -216,7 +227,7 @@ test("an interrupted draft upload can be retried without creating a second relea
   await uploadDraft({ github, context, directory: artifacts, root });
   assert.equal(writes.filter(([kind]) => kind === "create").length, 0);
   assert.equal(writes.filter(([kind]) => kind === "delete").length, 1);
-  assert.equal(writes.filter(([kind]) => kind === "upload").length, 11);
+  assert.equal(writes.filter(([kind]) => kind === "upload").length, 12);
 });
 
 test("incomplete artifacts and non-tag runs cannot create a draft", async (t) => {

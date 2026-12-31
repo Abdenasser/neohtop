@@ -18,7 +18,7 @@ npm run tauri build
 ### Build checks and releases
 
 Pull requests and pushes to `main` run formatting, type checks, release-tool tests,
-and package builds for Windows x64, macOS Intel/Apple Silicon, and Linux x64/ARM64.
+and package builds for Windows x64/ARM64, macOS Intel/Apple Silicon, and Linux x64/ARM64.
 Linux packages are built on Ubuntu 22.04; newer distributions still need the
 appropriate WebKitGTK runtime. AppImages are checked for bundled Wayland client
 libraries to prevent the display-driver conflict reported in issue #203.
@@ -34,8 +34,9 @@ For a release candidate:
    `src-tauri/Cargo.lock`. Run `npm run release:check` and commit the changes.
 2. Push a matching version tag, for example `v1.3.0`. All platform packages are
    built from that tag. A published version cannot be overwritten.
-3. After every build passes, **Draft Release** verifies all nine packages and
+3. After every build passes, **Draft Release** verifies all ten packages and
    attaches `SHA256SUMS` and `release-manifest.json` to a draft GitHub release.
+   Only the Windows ARM64 installer may be missing, if its build failed.
 4. Install and launch the packages on their supported operating systems, review
    the release notes, then publish the draft from GitHub when ready.
 
@@ -45,7 +46,8 @@ Tagged macOS builds require the existing repository secrets `MACOS_CERTIFICATE`
 repository variable `APPLE_SIGNING_IDENTITY` overrides the current Developer ID
 identity. Tagged builds fail if credentials are missing or signature/notarization
 checks fail. Preview builds and pull requests do not need signing credentials.
-Windows packages are NSIS installers, named `NeoHtop_<version>_x64-setup.exe`;
+Windows packages are NSIS installers, named `NeoHtop_<version>_x64-setup.exe`
+and `NeoHtop_<version>_arm64-setup.exe`;
 Windows code signing is not configured by this workflow.
 
 The release uses the scoped `GITHUB_TOKEN`; `PAT_TOKEN` is no longer needed.
