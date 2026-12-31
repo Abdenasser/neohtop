@@ -33,7 +33,10 @@ const platforms = {
   "macos-aarch64": [["dmg", ".dmg", "silicon-NeoHtop_VERSION_aarch64.dmg"]],
   // The old Windows .exe was a portable binary. Label the new installer.
   "windows-x86_64": [["nsis", ".exe", "NeoHtop_VERSION_x64-setup.exe"]],
+  "windows-aarch64": [["nsis", ".exe", "NeoHtop_VERSION_arm64-setup.exe"]],
 };
+// A release can go out without these packages.
+const optionalPlatforms = ["windows-aarch64"];
 
 export async function checkVersion(root = projectRoot, tag = "") {
   const pkg = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
@@ -82,10 +85,10 @@ export async function checkVersion(root = projectRoot, tag = "") {
   return pkg.version;
 }
 
-export function expectedAssets(version) {
-  return Object.values(platforms)
-    .flatMap((bundles) =>
-      bundles.map(([, , name]) => name.replace("VERSION", version)),
+export function expectedAssets(version, names = Object.keys(platforms)) {
+  return names
+    .flatMap((platform) =>
+      platforms[platform].map(([, , name]) => name.replace("VERSION", version)),
     )
     .sort();
 }
@@ -139,10 +142,13 @@ export async function createManifest(
   commit = process.env.GITHUB_SHA || null,
 ) {
   const version = await checkVersion(root, tag);
-  const expected = expectedAssets(version);
   const actual = (await readdir(directory))
     .filter((file) => !["SHA256SUMS", "release-manifest.json"].includes(file))
     .sort();
+  const optional = expectedAssets(version, optionalPlatforms);
+  const expected = expectedAssets(version).filter(
+    (file) => !optional.includes(file) || actual.includes(file),
+  );
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
     throw new Error(
       `Release packages are incomplete or unexpected.\nMissing: ${expected.filter((file) => !actual.includes(file)).join(", ")}\nUnexpected: ${actual.filter((file) => !expected.includes(file)).join(", ")}`,

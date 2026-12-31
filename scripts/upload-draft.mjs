@@ -58,7 +58,7 @@ export async function uploadDraft({
       tag_name: tag,
       target_commitish: context.sha,
       name: `NeoHtop v${version}`,
-      body: `Built from ${context.sha}.\n\nAll five platform builds passed. Checksums and a build manifest are attached.\n\nReview the packages and release notes before publishing.`,
+      body: `Built from ${context.sha}.\n\nAll required platform builds passed. Checksums and a build manifest are attached.\n\nReview the packages and release notes before publishing.`,
       draft: true,
       prerelease: version.includes("-"),
     }));

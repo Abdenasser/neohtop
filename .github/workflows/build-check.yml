@@ -61,6 +61,8 @@ jobs:
     needs: quality
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
+    # A failed Windows ARM64 build must not hold back a release.
+    continue-on-error: ${{ matrix.platform == 'windows-aarch64' }}
     strategy:
       fail-fast: false
       matrix:
@@ -84,6 +86,10 @@ jobs:
           - platform: windows-x86_64
             runner: windows-2022
             target: x86_64-pc-windows-msvc
+            bundles: nsis
+          - platform: windows-aarch64
+            runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
             bundles: nsis
     steps:
       - uses: actions/checkout@v4
